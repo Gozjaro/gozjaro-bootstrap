@@ -809,10 +809,14 @@ b_dbus() {
         -Dmodular_tests=disabled \
         -Dxml_docs=disabled \
         -Ddoxygen_docs=disabled \
-        -Duser_session=false \
+        -Duser_session=true \
+        -Dsystemd_user_unitdir=/usr/lib/systemd/user \
         -Dsystem_socket=/run/dbus/system_bus_socket
     ninja
     ninja install
+    for unit in dbus.service dbus.socket sockets.target.wants/dbus.socket; do
+        [ -f "/usr/lib/systemd/user/$unit" ] || die "Missing user D-Bus unit: $unit"
+    done
     # the final dbus-daemon (sd_listen_fds) + meson-installed units must be
     # in place or the boot-time system bus will never come up
     [ -f /usr/lib/systemd/system/dbus.socket ] || die "dbus.socket not installed by final dbus build"
